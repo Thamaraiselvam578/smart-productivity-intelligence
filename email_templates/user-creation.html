@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Account Created</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+</head>
+
+<body style="background-color: #fff3f5;font-family: 'Poppins', sans-serif;">
+    <table
+        style="max-width: 670px; background-color: #fff; margin: 40px auto; box-shadow: 0px 0px 20px 3px #0000000d;background-size: cover;"
+        cellSpacing="0" cellPadding="0">
+        <tr>
+            <td align="center" style="padding: 40px;">
+                <img src="{{LOGO}}" style="height:40px; margin-top: 15px;" alt="">
+                <h4>Well CodeStudio</h4>
+                <div style=" margin-top: 20px;">
+                    <span style="font-size:30px; font-weight: 700;"><span
+                            style="text-transform: capitalize; color: #000000;">Account
+                            Created</span>
+                </div>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <div style="padding: 30px 40px 10px 40px;">
+                    <div style="margin-bottom: 15px;">
+                        <p>Hello <strong>{{FIRST_NAME}} {{LAST_NAME}}</strong>,</p>
+                        <p>An account has been created for you by the admin on the <strong>Report Tracking App</strong>.
+                        </p>
+
+                        <p>You can now log in and start tracking your reports efficiently using the credentials below:
+                        </p>
+
+                        <div style="background: #f9f9f9; padding: 15px; border-radius: 6px; margin: 20px 0;">
+                            <p><strong>Login URL:</strong> <a href="{{LOGIN_URL}}"
+                                    style="color: #3498db;">{{LOGIN_URL}}</a></p>
+                            <p><strong>Emplyoee ID:</strong> {{EMPLOYEE_ID}}</p>
+                            <p><strong>Password:</strong> {{PASSWORD}}</p>
+                        </div>
+
+                        <p>Once logged in, it is recommended to change your password from your profile settings.</p>
+                        <div>
+                            <div>
+                                <p style="margin: 0;">Cheers,</p>
+                                <p style="margin: 0; font-size: 14px;">Team <span
+                                        style="color: #212060; font-weight: 500;">Well CodeStudio</span></p>
+                            </div>
+                        </div>
+                        <div style="margin-top: 10px;">
+                            <div style="background-color: #d6d6d6ab;height: 1px;"></div>
+                            <div style="margin-top: 20px; text-align: left  ;">
+                                <p style="font-size: 13px;text-align: center;">For further assistance,
+                                    Please get in
+                                    touch with our <br> technical support
+                                    team.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </td>
+        </tr>
+        <tr>
+            <td style="background-color: #212060; padding: 10px;"></td>
+        </tr>
+    </table>
+</body>
+
+</html>

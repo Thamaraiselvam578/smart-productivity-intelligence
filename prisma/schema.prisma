@@ -1,0 +1,194 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+    provider = "prisma-client-js"
+}
+
+datasource db {
+    provider  = "postgresql"
+    url       = env("DATABASE_URL")
+    directUrl = env("DIRECT_URL")
+}
+
+model User {
+    id                 Int             @id @default(autoincrement())
+    employee_id        String          @unique
+    first_name         String
+    last_name          String?         @default("")
+    avatar             String?         @default("")
+    role               String          @default("employee")
+    office_mail        String          @unique
+    personal_mail      String?         @default("")
+    phone_no           String          @unique
+    dob                DateTime
+    address            String?         @default("")
+    password           String
+    created_at         DateTime        @default(now())
+    updated_at         DateTime        @default(now())
+    Attendance         Attendance[]
+    domain             Domain?         @relation(fields: [domain_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+    domain_id          Int?
+    designation        Designation?    @relation(fields: [designation_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+    designation_id     Int?
+    verification_token String?         @db.VarChar(800)
+    ProjectReport      ProjectReport[]
+    RequirementBy      DailyReport[]   @relation("requirement_given")
+    ReportCreatedBy    DailyReport[]   @relation("created_by")
+    AssignedTasks      Task[]          @relation("task_assignee")
+    CreatedTasks       Task[]          @relation("task_creator")
+    TaskActivities     TaskActivity[]  @relation("task_activity_user")
+
+    @@unique([employee_id, office_mail, phone_no])
+}
+
+model Domain {
+    id          Int      @id @default(autoincrement())
+    domain_name String   @unique
+    created_at  DateTime @default(now())
+    updated_at  DateTime @default(now())
+    User        User[]
+}
+
+model Designation {
+    id               Int      @id @default(autoincrement())
+    designation_name String   @unique
+    created_at       DateTime @default(now())
+    updated_at       DateTime @default(now())
+    User             User[]
+}
+
+model Project {
+    id                  Int             @id @default(autoincrement())
+    project_name        String          @unique
+    project_description String
+    created_at          DateTime        @default(now())
+    updated_at          DateTime        @default(now())
+    Report              ProjectReport[]
+    DailyReport         DailyReport[]
+    Tasks               Task[]
+}
+
+model Attendance {
+    id              Int      @id @default(autoincrement())
+    user            User?    @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+    user_id         Int
+    attendance_date DateTime
+    in_time         String?
+    out_time        String?
+    clocked_seconds Int?
+    on_time         Boolean  @default(true)
+    status          Int      @default(0)
+    created_at      DateTime @default(now())
+    updated_at      DateTime @default(now())
+}
+
+model DailyReport {
+    id                     Int      @id @default(autoincrement())
+    project                Project  @relation(fields: [project_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+    project_id             Int
+    module_name            String
+    sub_module_name        String?  @default("")
+    page_url               String?  @default("")
+    requirement_type       Int
+    requirement_given      User?    @relation("requirement_given", fields: [requirement_given_by], references: [id], onDelete: Cascade, onUpdate: Cascade)
+    requirement_given_by   Int
+    requirement_given_date DateTime
+    total_worked_seconds   Int
+    description            String   @db.VarChar(500)
+    deviation_reason       String?  @default("") @db.VarChar(500)
+    development_type       String?  @default("")
+    status                 Int
+    completed_percent      Int
+    used_in_project        Boolean  @default(false)
+    report_date            DateTime
+    User                   User?    @relation("created_by", fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+    user_id                Int
+    task                   Task?    @relation(fields: [task_id], references: [id], onDelete: SetNull, onUpdate: Cascade)
+    task_id                Int?
+    created_at             DateTime @default(now())
+    updated_at             DateTime @default(now())
+
+    @@index([task_id])
+}
+
+model ProjectReport {
+    id                   Int      @id @default(autoincrement())
+    project              Project  @relation(fields: [project_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+    project_id           Int
+    module_name          String
+    report_date          DateTime
+    request_type         Int
+    request_description  String   @db.Text
+    report_description   String   @db.Text
+    total_worked_seconds Int
+    created_at           DateTime @default(now())
+    updated_at           DateTime @default(now())
+    User                 User?    @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+    user_id              Int
+}
+
+model Task {
+    id               Int              @id @default(autoincrement())
+    title            String
+    description      String           @db.Text
+    project          Project          @relation(fields: [project_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+    project_id       Int
+    assigned_to      User             @relation("task_assignee", fields: [assigned_to_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+    assigned_to_id   Int
+    created_by       User             @relation("task_creator", fields: [created_by_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+    created_by_id    Int
+    priority         String           @default("medium")
+    status           String           @default("pending")
+    progress_percent Int              @default(0)
+    estimated_hours  Float            @default(0)
+    actual_hours     Float            @default(0)
+    start_date       DateTime?
+    deadline         DateTime
+    completed_at     DateTime?
+    delay_reason     String?          @default("") @db.VarChar(500)
+    blocked_reason   String?          @default("") @db.VarChar(500)
+    created_at       DateTime         @default(now())
+    updated_at       DateTime         @default(now()) @updatedAt
+    DailyReports     DailyReport[]
+    Activities       TaskActivity[]
+    Dependencies     TaskDependency[] @relation("task_blocked_by")
+    Dependents       TaskDependency[] @relation("task_blocking")
+
+    @@index([project_id])
+    @@index([assigned_to_id])
+    @@index([status])
+    @@index([deadline])
+    @@index([created_at])
+}
+
+model TaskActivity {
+    id         Int      @id @default(autoincrement())
+    task       Task     @relation(fields: [task_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+    task_id    Int
+    user       User     @relation("task_activity_user", fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+    user_id    Int
+    action     String
+    field_name String?
+    old_value  String?  @db.Text
+    new_value  String?  @db.Text
+    note       String?  @db.Text
+    created_at DateTime @default(now())
+
+    @@index([task_id, created_at])
+}
+
+model TaskDependency {
+    id                 Int      @id @default(autoincrement())
+    task               Task     @relation("task_blocked_by", fields: [task_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+    task_id            Int
+    depends_on_task    Task     @relation("task_blocking", fields: [depends_on_task_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+    depends_on_task_id Int
+    created_at         DateTime @default(now())
+
+    @@unique([task_id, depends_on_task_id])
+    @@index([depends_on_task_id])
+}
