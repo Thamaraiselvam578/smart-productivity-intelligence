@@ -66,7 +66,9 @@ export default function TaskManagementPage() {
     const [priorityFilter, setPriorityFilter] = useState("");
     const [projectFilter, setProjectFilter] = useState(0);
     const [employeeFilter, setEmployeeFilter] = useState<EmployeeOption | null>(null);
-    const [delayedOnly, setDelayedOnly] = useState(false);
+    const [delayedOnly, setDelayedOnly] = useState(() =>
+        typeof window !== "undefined" && new URLSearchParams(window.location.search).get("delayed_only") === "1"
+    );
     const [sortBy, setSortBy] = useState("deadline");
     const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
     const [page, setPage] = useState(0);
@@ -76,21 +78,6 @@ export default function TaskManagementPage() {
     const [editingTask, setEditingTask] = useState<TaskRecord | null>(null);
     const [detailTaskId, setDetailTaskId] = useState<number | null>(null);
     const [deleteTarget, setDeleteTarget] = useState<TaskItem | null>(null);
-
-    const fetchLookups = useCallback(async () => {
-        try {
-            const [projRes, userRes] = await Promise.all([
-                axiosInstance.get("/api/projects"),
-                admin
-                    ? axiosInstance.get("/api/users", { params: { page: 1, limit: 0, order_by: "employee_id", order: "asc" } })
-                    : Promise.resolve({ data: { data: { users: [] } } }),
-            ]);
-            setProjects(projRes.data.data.projects || []);
-            setEmployees(userRes.data.data.users || []);
-        } catch (err) {
-            console.error("Failed to fetch lookups:", err);
-        }
-    }, [admin]);
 
     const fetchTasks = useCallback(async () => {
         try {
@@ -123,16 +110,63 @@ export default function TaskManagementPage() {
     }, [admin, delayedOnly, employeeFilter, page, priorityFilter, projectFilter, rowsPerPage, search, sortBy, sortOrder, statusFilter]);
 
     useEffect(() => {
-        if (typeof window !== "undefined") {
-            const params = new URLSearchParams(window.location.search);
-            if (params.get("delayed_only") === "1") setDelayedOnly(true);
-        }
-        fetchLookups();
-    }, [fetchLookups]);
+        let active = true;
+        Promise.all([
+            axiosInstance.get("/api/projects"),
+            admin
+                ? axiosInstance.get("/api/users", { params: { page: 1, limit: 0, order_by: "employee_id", order: "asc" } })
+                : Promise.resolve({ data: { data: { users: [] } } }),
+        ])
+            .then(([projRes, userRes]) => {
+                if (active) {
+                    setProjects(projRes.data.data.projects || []);
+                    setEmployees(userRes.data.data.users || []);
+                }
+            })
+            .catch((err) => {
+                console.error("Failed to fetch lookups:", err);
+            });
+        return () => {
+            active = false;
+        };
+    }, [admin]);
 
     useEffect(() => {
-        fetchTasks();
-    }, [fetchTasks]);
+        let active = true;
+        axiosInstance
+            .get("/api/tasks", {
+                params: {
+                    page: page + 1,
+                    limit: rowsPerPage,
+                    search,
+                    status: statusFilter,
+                    priority: priorityFilter,
+                    project_id: projectFilter || undefined,
+                    assigned_to_id: admin && employeeFilter ? employeeFilter.id : undefined,
+                    delayed_only: delayedOnly ? "1" : undefined,
+                    sort_by: sortBy,
+                    sort_order: sortOrder,
+                },
+            })
+            .then((res) => {
+                if (!active) return;
+                const list: TaskItem[] = res.data.data.tasks || [];
+                setTasks(list);
+                setTotal(res.data.data.total || 0);
+                if (!search && !statusFilter && !priorityFilter && !projectFilter && !delayedOnly) {
+                    setAllTaskOptions(list.map((t) => ({ id: t.id, title: t.title, status: t.status })));
+                }
+            })
+            .catch((err) => {
+                console.error("Failed to load tasks:", err);
+            })
+            .finally(() => {
+                if (active) setLoading(false);
+            });
+        return () => {
+            active = false;
+        };
+    }, [admin, delayedOnly, employeeFilter, page, priorityFilter, projectFilter, rowsPerPage, search, sortBy, sortOrder, statusFilter]);
 
     const handleDelete = async () => {
         if (!deleteTarget) return;

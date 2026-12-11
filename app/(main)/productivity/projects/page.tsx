@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import moment from "moment";
 import {
@@ -44,26 +44,28 @@ export default function ProjectPerformanceReportPage() {
         applied_filter: false,
     });
 
-    const fetchProjectAnalytics = useCallback(async () => {
-        try {
-            setLoading(true);
-            const res = await axiosInstance.get("/api/productivity/dashboard", {
+    useEffect(() => {
+        let active = true;
+        axiosInstance
+            .get("/api/productivity/dashboard", {
                 params: {
                     start_date: dateFilter.start_date,
                     end_date: dateFilter.end_date,
                 },
+            })
+            .then((res) => {
+                if (active) setProjects(res.data.data?.charts?.project_performance || []);
+            })
+            .catch((err) => {
+                console.error("Failed to fetch project analytics:", err);
+            })
+            .finally(() => {
+                if (active) setLoading(false);
             });
-            setProjects(res.data.data?.charts?.project_performance || []);
-        } catch (err) {
-            console.error("Failed to fetch project analytics:", err);
-        } finally {
-            setLoading(false);
-        }
+        return () => {
+            active = false;
+        };
     }, [dateFilter.end_date, dateFilter.start_date]);
-
-    useEffect(() => {
-        fetchProjectAnalytics();
-    }, [fetchProjectAnalytics]);
 
     const repeatedDelayProjects = projects.filter((p) => p.repeated_delays);
 

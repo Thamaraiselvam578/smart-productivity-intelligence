@@ -53,13 +53,29 @@ export default function TaskDetailsDialog({
     }, [taskId]);
 
     useEffect(() => {
-        if (open && taskId) {
-            fetchTask();
-        } else if (!open) {
-            setTask(null);
-            setNote("");
-        }
-    }, [open, taskId, fetchTask]);
+        if (!open || !taskId) return;
+        let active = true;
+        axiosInstance
+            .get(`/api/tasks/${taskId}`)
+            .then((res) => {
+                if (active) setTask(res.data.data.task);
+            })
+            .catch((err) => {
+                console.error("Failed to fetch task details:", err);
+            })
+            .finally(() => {
+                if (active) setLoading(false);
+            });
+        return () => {
+            active = false;
+        };
+    }, [open, taskId]);
+
+    const handleDialogClose = () => {
+        setTask(null);
+        setNote("");
+        onClose();
+    };
 
     const handleAddNote = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -81,7 +97,7 @@ export default function TaskDetailsDialog({
     return (
         <ModalBox
             open={open}
-            onClose={onClose}
+            onClose={handleDialogClose}
             title={task ? `Task #${task.id}: ${task.title}` : "Task Details & Activity"}
             subtitle={task ? `${task.project?.project_name || ""} • Assigned to ${task.assigned_to?.first_name || ""} ${task.assigned_to?.last_name || ""}` : ""}
             sx={{ maxWidth: 820 }}

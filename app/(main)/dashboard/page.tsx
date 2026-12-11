@@ -4,7 +4,8 @@ import { Avatar, Box, Paper, Typography, Grid, Stack, alpha, TextField, MenuItem
 import React, { Suspense, memo, useEffect } from 'react'
 
 import dynamic from 'next/dynamic'
-import { AccountTree, AssignmentInd, HailOutlined, ImportExport } from '@mui/icons-material'
+import { AccountTree, AssignmentInd, HailOutlined, ImportExport, InsightsOutlined } from '@mui/icons-material'
+import Link from 'next/link'
 import MonthPicker from '@/components/month-picker'
 import moment from 'moment'
 import YearPicker from '@/components/year-picker'
@@ -32,16 +33,16 @@ interface User {
 
 const Card = memo((props: { title: string, icon: React.ReactNode, color: string, value: string | number, pre_text: string }) => {
     return (
-        <Paper sx={{ p: 2, borderRadius: 5 }}>
-            <Box sx={{ display: "flex", justifyContent: "space-between" }}>
+        <Paper sx={{ p: 2.5, borderRadius: 3, transition: "transform 0.16s ease, box-shadow 0.16s ease", "&:hover": { transform: "translateY(-2px)" } }}>
+            <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                 <Box>
-                    <Typography color="#000" sx={{ fontSize: { xs: 22, sm: 28, md: 30 }, fontWeight: 700, "& span": { fontSize: 12, fontWeight: 500, color: "text.secondary" } }}>{props.value} <span>{props.pre_text}</span></Typography>
-                    <Typography color="text.secondary" sx={{ textTransform: "capitalize", fontSize: 13 }}>{props.title}</Typography>
+                    <Typography color="text.primary" sx={{ fontSize: { xs: 22, sm: 26, md: 28 }, fontWeight: 700, "& span": { fontSize: 12, fontWeight: 500, color: "text.secondary" } }}>{props.value} <span>{props.pre_text}</span></Typography>
+                    <Typography color="text.secondary" sx={{ textTransform: "capitalize", fontSize: 13, fontWeight: 500, mt: 0.3 }}>{props.title}</Typography>
                 </Box>
                 <Stack sx={{
-                    height: 50,
-                    width: 50,
-                    borderRadius: 2,
+                    height: 48,
+                    width: 48,
+                    borderRadius: 2.5,
                     bgcolor: alpha(props.color, 0.1),
                     boxSizing: "border-box", alignItems: "center", justifyContent: "center",
                     "& svg": { color: props.color }
@@ -188,26 +189,48 @@ const Dashboard = (props: Props) => {
 
     return (
         <Box>
-            {
-                admin &&
-                <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 3 }}>
-                    <Typography variant="h6" color="initial" sx={{ fontWeight: 600 }}>Dashboard</Typography>
-                    <Autocomplete
-                        value={filterUser}
-                        onChange={(event: any, newValue: User | null) => {
-                            setFilterUser(newValue);
-                        }}
-                        options={users}
-                        getOptionLabel={(option: User) => option.employee_id + " - " + option.first_name + " " + (option.last_name || "")}
-                        sx={{ width: 300 }}
-                        renderInput={(params) => <TextField
-                            {...params}
-                            size='small'
-                            label="Select Employee"
-                        />}
-                    />
+            <Stack
+                direction={{ xs: "column", sm: "row" }}
+                justifyContent="space-between"
+                alignItems={{ xs: "flex-start", sm: "center" }}
+                spacing={2}
+                sx={{ mb: 3 }}
+            >
+                <Box>
+                    <Typography variant="h5" color="text.primary" sx={{ fontWeight: 700 }}>
+                        Workspace Overview
+                    </Typography>
+                    <Typography variant="body2" color="text.secondary">
+                        Attendance, project timesheets, and quick navigation across IntliTracker
+                    </Typography>
                 </Box>
-            }
+                <Stack direction="row" spacing={1.5} alignItems="center" flexWrap="wrap">
+                    {admin && (
+                        <Autocomplete
+                            value={filterUser}
+                            onChange={(event: any, newValue: User | null) => {
+                                setFilterUser(newValue);
+                            }}
+                            options={users}
+                            getOptionLabel={(option: User) => option.employee_id + " - " + option.first_name + " " + (option.last_name || "")}
+                            sx={{ width: { xs: 240, sm: 280 } }}
+                            renderInput={(params) => <TextField
+                                {...params}
+                                size='small'
+                                label="Select Employee"
+                            />}
+                        />
+                    )}
+                    <Button
+                        component={Link}
+                        href="/productivity"
+                        variant="contained"
+                        startIcon={<InsightsOutlined />}
+                    >
+                        Productivity Intelligence
+                    </Button>
+                </Stack>
+            </Stack>
             <Grid container spacing={3} sx={{ fontFamily: "var(--font-geist-sans)" }}>
                 <Grid size={{ xs: 12, md: 8 }}>
                     <Stack sx={{ gap: 3 }}>
@@ -222,7 +245,7 @@ const Dashboard = (props: Props) => {
                                 }
                             </Grid>
                         </Box>
-                        <Paper sx={{ p: 2, borderRadius: 5, position: "relative" }}>
+                        <Paper sx={{ p: 2.5, borderRadius: 3, position: "relative" }}>
                             <Box sx={{ position: "absolute", top: 20, right: 35, zIndex: 1 }}>
                                 <YearPicker
                                     value={filterYear}
@@ -233,14 +256,14 @@ const Dashboard = (props: Props) => {
                                 <BarChart series={yearSeries} />
                             </Box>
                         </Paper>
-                        <Paper sx={{ p: 2, borderRadius: 5, minHeight: 300 }} >
+                        <Paper sx={{ p: 2.5, borderRadius: 3, minHeight: 300 }} >
                             <AreaChart />
                         </Paper>
                     </Stack>
                 </Grid>
                 <Grid size={{ xs: 12, md: 4 }}>
                     <Stack sx={{ gap: 3 }}>
-                        <Paper sx={{ borderRadius: 6, position: "relative" }}>
+                        <Paper sx={{ borderRadius: 3, position: "relative" }}>
                             <Box sx={{ position: "absolute", top: 20, right: 35, zIndex: 1 }}>
                                 <MonthPicker
                                     value={filterMonth}
@@ -256,7 +279,7 @@ const Dashboard = (props: Props) => {
                                 <Typography variant="body1" color="primary.main" sx={{ fontSize: 14, "& span": { color: "text.secondary", fontWeight: 600 } }}>Total Hours : <span>{Number(monthSeries.reduce((a, b) => a + b.hours, 0)).toFixed(2)} hrs</span></Typography>
                             </Box>
                         </Paper>
-                        <Paper sx={{ p: 2, borderRadius: 5, position: "relative" }}>
+                        <Paper sx={{ p: 2.5, borderRadius: 3, position: "relative" }}>
                             <Box>
                                 <Typography variant="body1" color="initial" sx={{ fontWeight: 600 }}>Projects List</Typography>
                             </Box>

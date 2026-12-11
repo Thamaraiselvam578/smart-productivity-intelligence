@@ -25,10 +25,10 @@ export async function GET(request: Request) {
 
     const session = await getSession()
 
-    if (session.role !== "admin") {
+    if (!session || session.role !== "admin") {
         response.data = {}
-        response.message = "Permission Denied"
-        return NextResponse.json(response, { status: 403 });
+        response.message = !session ? "Unauthorized" : "Permission Denied"
+        return NextResponse.json(response, { status: !session ? 401 : 403 });
     }
 
     try {
@@ -50,6 +50,14 @@ export async function POST(request: Request) {
         message: "",
         status: 200
     };
+
+    const session = await getSession();
+    if (!session || session.role !== "admin") {
+        return NextResponse.json(
+            { data: {}, message: !session ? "Unauthorized" : "Permission Denied", status: !session ? 401 : 403 },
+            { status: !session ? 401 : 403 }
+        );
+    }
 
     try {
         const domains = await request.json();

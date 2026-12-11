@@ -84,8 +84,8 @@ export default function ProductivityDashboardPage() {
     const [detailTaskId, setDetailTaskId] = useState<number | null>(null);
 
     const fetchDashboard = useCallback(async () => {
+        setLoading(true);
         try {
-            setLoading(true);
             const res = await axiosInstance.get("/api/productivity/dashboard", {
                 params: {
                     start_date: dateFilter.start_date,
@@ -104,8 +104,30 @@ export default function ProductivityDashboardPage() {
     }, [admin, dateFilter.end_date, dateFilter.start_date, granularity, selectedEmployee, selectedProject]);
 
     useEffect(() => {
-        fetchDashboard();
-    }, [fetchDashboard]);
+        let active = true;
+        axiosInstance
+            .get("/api/productivity/dashboard", {
+                params: {
+                    start_date: dateFilter.start_date,
+                    end_date: dateFilter.end_date,
+                    employee_id: admin && selectedEmployee ? selectedEmployee.id : undefined,
+                    project_id: selectedProject || undefined,
+                    granularity,
+                },
+            })
+            .then((res) => {
+                if (active) setData(res.data.data);
+            })
+            .catch((err) => {
+                console.error("Failed to fetch productivity dashboard:", err);
+            })
+            .finally(() => {
+                if (active) setLoading(false);
+            });
+        return () => {
+            active = false;
+        };
+    }, [admin, dateFilter.end_date, dateFilter.start_date, granularity, selectedEmployee, selectedProject]);
 
     const kpis = data?.kpis;
     const projects = data?.filters?.projects || [];

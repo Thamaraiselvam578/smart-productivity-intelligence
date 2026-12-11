@@ -24,11 +24,11 @@ export default function SigninForm() {
 
     const onSubmit = async (values: { user_id: string; password: string }) => {
         try {
-            const reponse = await axiosInstance.post("api/signin", values);
+            const response = await axiosInstance.post("/api/signin", values);
             router.push("/dashboard");
-            toast.success(reponse.data.message);
-        } catch (error: any) {
-            console.error("Error hashing password:", error);
+            toast.success(response.data.message);
+        } catch (error: unknown) {
+            console.error("Sign in error:", error);
         }
     };
 

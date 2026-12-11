@@ -39,10 +39,10 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
 
     const session = await getSession()
 
-    if (session.role !== "admin") {
+    if (!session || session.role !== "admin") {
         response.data = {}
-        response.message = "Permission Denied"
-        return NextResponse.json(response, { status: 403 });
+        response.message = !session ? "Unauthorized" : "Permission Denied"
+        return NextResponse.json(response, { status: !session ? 401 : 403 });
     }
 
     try {
@@ -84,10 +84,10 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
 
     const session = await getSession()
 
-    if (session.role !== "admin") {
+    if (!session || session.role !== "admin") {
         response.data = {}
-        response.message = "Permission Denied"
-        return NextResponse.json(response, { status: 403 });
+        response.message = !session ? "Unauthorized" : "Permission Denied"
+        return NextResponse.json(response, { status: !session ? 401 : 403 });
     }
 
     try {
@@ -139,10 +139,10 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
 
     const session = await getSession()
 
-    if (session.role !== "admin") {
+    if (!session || session.role !== "admin") {
         response.data = {}
-        response.message = "Permission Denied"
-        return NextResponse.json(response, { status: 403 });
+        response.message = !session ? "Unauthorized" : "Permission Denied"
+        return NextResponse.json(response, { status: !session ? 401 : 403 });
     }
 
     try {

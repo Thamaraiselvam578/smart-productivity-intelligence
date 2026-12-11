@@ -5,7 +5,7 @@ import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
 import { FileDownloadOutlined } from '@mui/icons-material';
 import { axiosInstance } from '@/utils/apiUtils';
-import * as XLSX from 'xlsx';
+import { exportJsonToExcel } from '@/utils/excelExport';
 import moment from 'moment';
 
 type Props = {
@@ -49,10 +49,7 @@ const DownloadButton = ({ children, url, params, sx, variant, color }: Props) =>
             const response = await axiosInstance.get(url, {
                 params: { ...dateRange, params }
             })
-            const worksheet = XLSX.utils.json_to_sheet(response.data.data);
-            const workbook = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(workbook, worksheet, 'Report01');
-            XLSX.writeFile(workbook, 'report.xlsx');
+            await exportJsonToExcel(response.data.data || [], 'Report01', 'report.xlsx');
             setLoading(false)
         } catch (error) {
             setLoading(false)

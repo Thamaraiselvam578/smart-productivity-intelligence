@@ -19,6 +19,9 @@ export async function GET(request: Request) {
     };
 
     const session = await getSession()
+    if (!session) {
+        return NextResponse.json({ data: {}, message: "Unauthorized", status: 401 }, { status: 401 });
+    }
 
     try {
         const attendance = await prisma.attendance.findFirst({
@@ -52,6 +55,9 @@ export async function POST(request: Request) {
 
     try {
         const session = await getSession()
+        if (!session) {
+            return NextResponse.json({ data: {}, message: "Unauthorized", status: 401 }, { status: 401 });
+        }
 
         const attendance = await prisma.attendance.findFirst({
             where: {

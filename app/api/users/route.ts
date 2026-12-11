@@ -44,6 +44,14 @@ export async function GET(request: NextRequest) {
         status: 200
     };
 
+    const session = await getSession()
+    if (!session) {
+        return NextResponse.json({ data: {}, error: "Unauthorized", message: "Unauthorized", status: 401 }, { status: 401 });
+    }
+    if (session.role !== "admin") {
+        return NextResponse.json({ data: {}, error: "Permission Denied", message: "Permission Denied", status: 403 }, { status: 403 });
+    }
+
     try {
         const searchParams = request.nextUrl.searchParams;
         const page = searchParams.get('page') || 1
@@ -126,10 +134,10 @@ export async function POST(request: Request) {
 
     const session = await getSession()
 
-    if (session.role !== "admin") {
+    if (!session || session.role !== "admin") {
         response.data = {}
-        response.message = "Permission Denied"
-        return NextResponse.json(response, { status: 403 });
+        response.message = !session ? "Unauthorized" : "Permission Denied"
+        return NextResponse.json(response, { status: !session ? 401 : 403 });
     }
 
     try {

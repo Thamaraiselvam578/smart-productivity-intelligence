@@ -5,7 +5,9 @@ import { cookies } from "next/headers"
 import { redirect } from "next/navigation"
 import { NextRequest, NextResponse } from "next/server"
 
-const secureCookie = process.env.NODE_ENV === "development" ? false : true;
+const secureCookie =
+    process.env.NODE_ENV === "production" &&
+    Boolean(process.env.NEXT_APP_LIVE_SERVER_URL?.startsWith("https://"));
 
 export const decrypt = async (token: string): Promise<any | null> => {
     try {
@@ -44,8 +46,9 @@ export const updateSession = async (request: NextRequest): Promise<{ response: N
         name: 'session',
         value: await encrypt(decrypted),
         httpOnly: true,
+        sameSite: 'lax',
         expires: expiresAt,
-        // secure: secureCookie
+        secure: secureCookie
     })
 
     return { response, user: decrypted }
@@ -73,7 +76,8 @@ export const createSession = async (payload: any): Promise<string> => {
         value: session,
         expires: expiresAt,
         httpOnly: true,
-        // secure: secureCookie
+        sameSite: 'lax',
+        secure: secureCookie
     });
     return session;
 }

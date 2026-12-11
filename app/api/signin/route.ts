@@ -43,6 +43,7 @@ export async function POST(request: Request) {
             }
         }
     } catch (error) {
+        console.error("POST /api/signin error:", error);
         response.message = "Error signing in";
         response.status = 500;
     }

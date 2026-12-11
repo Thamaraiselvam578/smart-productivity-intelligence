@@ -1,8 +1,5 @@
-import React, { Suspense } from 'react';
-import Logo from '@/assets/logo.png';
-import Logotext from '@/assets/logotext.png';
-import Image from 'next/image';
-import SigninForm from '@/components/signin-form';
+import React from 'react';
+import BrandLogo from '@/components/brand-logo';
 import { Box, Typography, Paper, Stack, Button } from '@mui/material';
 import { NEXT_APP_URL } from '@/constants';
 import ResetPasswordForm from '@/components/reset-password-form';
@@ -17,18 +14,15 @@ const Wrapper = ({ children }: { children: React.ReactNode }) => {
             p: 2,
             boxSizing: "border-box",
             minHeight: '100vh',
-            backgroundImage: "url('https://images.unsplash.com/photo-1618005198919-d3d4b5a92ead')",
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
+            background: 'linear-gradient(135deg, #f0f4ff 0%, #f8fafc 45%, #fff7ed 100%)',
             alignItems: 'center',
             justifyContent: 'center',
         }}
     >
-        <Paper sx={{ width: 1, maxWidth: '400px', margin: 0, bgcolor: 'white', boxShadow: 3, borderRadius: 2, overflow: "hidden" }}>
-            <Stack sx={{ px: 2, py: { xs: 3, md: 4, lg: 6, xl: 8 }, textAlign: "center", maxWidth: 350, mx: "auto", gap: 3 }}>
+        <Paper sx={{ width: 1, maxWidth: '420px', margin: 0, bgcolor: 'background.paper', border: '1px solid', borderColor: 'divider', borderRadius: 4, overflow: "hidden" }}>
+            <Stack sx={{ px: 3, py: { xs: 4, md: 5 }, textAlign: "center", maxWidth: 360, mx: "auto", gap: 3 }}>
                 <Stack alignItems={"center"} gap={1}>
-                    <Image src={Logo} alt="Logo" width={48} />
-                    <Image src={Logotext} alt="Logo" width={128} />
+                    <BrandLogo size={40} centered />
                 </Stack>
                 {children}
             </Stack>

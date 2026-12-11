@@ -1,8 +1,8 @@
 "use client"
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import moment from "moment";
-import * as XLSX from "xlsx";
+import { exportJsonToExcel } from "@/utils/excelExport";
 import {
     Autocomplete,
     Box,
@@ -51,58 +51,62 @@ export default function WeeklyPerformanceReportsPage() {
         applied_filter: false,
     });
 
-    const fetchEmployees = useCallback(async () => {
+    useEffect(() => {
         if (!admin) return;
-        try {
-            const res = await axiosInstance.get("/api/users", {
+        let active = true;
+        axiosInstance
+            .get("/api/users", {
                 params: { page: 1, limit: 0, order_by: "employee_id", order: "asc" },
+            })
+            .then((res) => {
+                if (active) setEmployees(res.data.data.users || []);
+            })
+            .catch((err) => {
+                console.error(err);
             });
-            setEmployees(res.data.data.users || []);
-        } catch (err) {
-            console.error(err);
-        }
+        return () => {
+            active = false;
+        };
     }, [admin]);
 
-    const fetchSummary = useCallback(async () => {
-        try {
-            setLoading(true);
-            const res = await axiosInstance.get("/api/productivity/weekly-summary", {
+    useEffect(() => {
+        let active = true;
+        axiosInstance
+            .get("/api/productivity/weekly-summary", {
                 params: {
                     start_date: dateFilter.start_date,
                     end_date: dateFilter.end_date,
                     employee_id: admin && selectedEmployee ? selectedEmployee.id : undefined,
                     project_id: selectedProject || undefined,
                 },
+            })
+            .then((res) => {
+                if (active) {
+                    setSummaries(res.data.data.summaries || []);
+                    setExportRows(res.data.data.export_rows || []);
+                    setProjects(res.data.data.projects || []);
+                }
+            })
+            .catch((err) => {
+                console.error("Failed to fetch weekly summary:", err);
+            })
+            .finally(() => {
+                if (active) setLoading(false);
             });
-            setSummaries(res.data.data.summaries || []);
-            setExportRows(res.data.data.export_rows || []);
-            setProjects(res.data.data.projects || []);
-        } catch (err) {
-            console.error("Failed to fetch weekly summary:", err);
-        } finally {
-            setLoading(false);
-        }
+        return () => {
+            active = false;
+        };
     }, [admin, dateFilter.end_date, dateFilter.start_date, selectedEmployee, selectedProject]);
 
-    useEffect(() => {
-        fetchEmployees();
-    }, [fetchEmployees]);
-
-    useEffect(() => {
-        fetchSummary();
-    }, [fetchSummary]);
-
-    const handleExportExcel = () => {
+    const handleExportExcel = async () => {
         if (!admin) return;
         if (!exportRows.length) {
             toast.error("No summary rows to export");
             return;
         }
-        const worksheet = XLSX.utils.json_to_sheet(exportRows);
-        const workbook = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(workbook, worksheet, "Weekly Performance");
-        XLSX.writeFile(
-            workbook,
+        await exportJsonToExcel(
+            exportRows,
+            "Weekly Performance",
             `weekly-productivity-${dateFilter.start_date}-to-${dateFilter.end_date}.xlsx`
         );
         toast.success("Weekly performance report exported");

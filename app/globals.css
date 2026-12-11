@@ -1,9 +1,9 @@
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f8fafc;
+  --foreground: #0f172a;
   --primary: #212060;
-  --light: #f0f0f0;
-  --dark: #000;
+  --light: #f1f5f9;
+  --dark: #0f172a;
 }
 
 html,
@@ -189,4 +189,22 @@ body {
   background-image: url(../assets/db_cards_bg.svg) !important;
   background-position: center !important;
   background-size: cover !important;
+}
+
+.scroll-bar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.scroll-bar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scroll-bar::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.25);
+  border-radius: 999px;
+}
+
+.scroll-bar::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.45);
 }

@@ -24,6 +24,11 @@ export async function GET() {
         status: 200
     };
 
+    const session = await getSession();
+    if (!session) {
+        return NextResponse.json({ data: {}, message: "Unauthorized", status: 401 }, { status: 401 });
+    }
+
     try {
         const data = await prisma.project.findMany()
         response.data.projects = data;
@@ -38,6 +43,14 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+    const session = await getSession();
+    if (!session || session.role !== "admin") {
+        return NextResponse.json(
+            { data: {}, message: !session ? "Unauthorized" : "Permission Denied", status: !session ? 401 : 403 },
+            { status: !session ? 401 : 403 }
+        );
+    }
+
     const { project_name, project_description }: { project_name: string, project_description: string } = await request.json();
 
     let response: Response = {
